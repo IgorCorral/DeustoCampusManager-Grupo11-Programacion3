@@ -22,6 +22,10 @@ import domain.ReservaException;
 import domain.Rol;
 import domain.Usuario;
 
+// Capa de datos con SQLite, con la misma estructura que el GestorBD de las prácticas de JDBC.
+// Cada método abre su conexión con try-with-resources (se cierra sola aunque haya un error)
+// y usa PreparedStatement para pasar los datos a la sentencia SQL sin peligro de inyección SQL.
+// Si algo falla se guarda un aviso en el log y se lanza una BDException para que la ventana avise.
 public class GestorBD implements GestorDatos {
 
 	private final String PROPERTIES_FILE = "conf/app.properties";
@@ -203,6 +207,7 @@ public class GestorBD implements GestorDatos {
 	}
 
 	// Devuelve todos los espacios ordenados por código
+	@Override
 	public List<Espacio> getEspacios() throws BDException {
 		List<Espacio> espacios = new ArrayList<>();
 		String sql = "SELECT * FROM Espacio ORDER BY codigo";
@@ -263,6 +268,49 @@ public class GestorBD implements GestorDatos {
 		} catch (SQLException ex) {
 			logger.warning(String.format("Error al insertar el espacio %s: %s", espacio, ex.getMessage()));
 			throw new BDException("No se ha podido guardar el espacio", ex);
+		}
+		return true;
+	}
+
+	// Cambia el nombre, el aforo y el tipo de un espacio. El código no se cambia porque es la clave primaria
+	@Override
+	public void actualizarEspacio(Espacio espacio) throws BDException {
+		String sql = "UPDATE Espacio SET nombre = ?, aforo = ?, tipo = ? WHERE codigo = ?";
+		try (Connection con = DriverManager.getConnection(connectionString);
+				PreparedStatement pStmt = con.prepareStatement(sql)) {
+			pStmt.setString(1, espacio.getNombre());
+			pStmt.setInt(2, espacio.getAforo());
+			pStmt.setString(3, espacio.getTipo());
+			pStmt.setString(4, espacio.getCodigo());
+			if (pStmt.executeUpdate() != 1) {
+				logger.warning(String.format("No se ha actualizado el espacio %s", espacio));
+			} else {
+				logger.info(String.format("Se ha actualizado el espacio %s", espacio));
+			}
+		} catch (SQLException ex) {
+			logger.warning(String.format("Error al actualizar el espacio %s: %s", espacio, ex.getMessage()));
+			throw new BDException("No se ha podido modificar el espacio", ex);
+		}
+	}
+
+	// Borra un espacio. Si tiene reservas no se borra (se quedarían sin espacio) y devuelve false
+	@Override
+	public boolean borrarEspacio(Espacio espacio) throws BDException {
+		if (!leerReservas("SELECT * FROM Reserva WHERE codigo_espacio = ?", espacio.getCodigo()).isEmpty()) {
+			return false;
+		}
+		String sql = "DELETE FROM Espacio WHERE codigo = ?";
+		try (Connection con = DriverManager.getConnection(connectionString);
+				PreparedStatement pStmt = con.prepareStatement(sql)) {
+			pStmt.setString(1, espacio.getCodigo());
+			if (pStmt.executeUpdate() != 1) {
+				logger.warning(String.format("No se ha borrado el espacio %s", espacio));
+			} else {
+				logger.info(String.format("Se ha borrado el espacio %s", espacio));
+			}
+		} catch (SQLException ex) {
+			logger.warning(String.format("Error al borrar el espacio %s: %s", espacio, ex.getMessage()));
+			throw new BDException("No se ha podido borrar el espacio", ex);
 		}
 		return true;
 	}

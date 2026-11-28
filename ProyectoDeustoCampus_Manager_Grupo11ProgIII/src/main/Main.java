@@ -14,6 +14,8 @@ public class Main {
 			GestorBD gestorBD = new GestorBD();
 			//Se crean las tablas si no existen
 			gestorBD.crearBBDD();
+			//La primera vez se cargan los datos de prueba de los CSV
+			gestorBD.inicializarDesdeCSV();
 			SwingUtilities.invokeLater(() -> new VentanaLogin(gestorBD).setVisible(true));
 		} catch (BDException ex) {
 			//Sin base de datos no se puede usar la aplicación: se avisa y se termina

@@ -15,15 +15,23 @@ public interface GestorDatos {
 	//Devuelve el usuario si el email y la contraseña son correctos, sino devuelve NULL
 	Usuario login(String email, String contraseña) throws BDException;
 
-	// Da de alta un usuario normal; devuelve false si ya hay una cuenta con ese email
+	// da de alta un usuario normal; devuelve false si ya hay una cuenta con ese email
 	boolean registrarUsuario(String email, String nombre, String contrasena) throws BDException;
 	
 	List<Espacio> buscarEspaciosLibres(LocalDate fecha, String hora) throws BDException;
 
-	// Devuelve false si ya hay un espacio con ese código
+	List<Espacio> getEspacios() throws BDException;
+
+	// devuelve false si ya hay un espacio con ese código
 	boolean crearEspacio(Espacio espacio) throws BDException;
 
-	// La reserva se crea PENDIENTE o CONFIRMADA según el tipo de espacio
+	// cambia el nombre, el aforo y el tipo (el código no se puede cambiar)
+	void actualizarEspacio(Espacio espacio) throws BDException;
+
+	// devuelve false si no se puede borrar porque el espacio tiene reservas
+	boolean borrarEspacio(Espacio espacio) throws BDException;
+
+	// la reserva se crea PENDIENTE o CONFIRMADA según el tipo de espacio
 	Reserva crearReserva(Usuario usuario, Espacio espacio, LocalDate fecha, String hora)
 			throws ReservaException, BDException;
 
@@ -31,6 +39,6 @@ public interface GestorDatos {
 
 	List<Reserva> getReservasPendientes() throws BDException;
 
-	// Sirve para cancelar, aprobar o rechazar una reserva que sigue activa
+	// sirve para cancelar, aprobar o rechazar una reserva que sigue activa
 	void cambiarEstado(Reserva reserva, EstadoReserva nuevoEstado) throws ReservaException, BDException;
 }
