@@ -2,9 +2,12 @@ package gui;
 
 import java.awt.BorderLayout;
 import java.util.ArrayList;
+import java.util.List;
 
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -24,6 +27,7 @@ public class VentanaAdmin extends JFrame {
 	private GestorDatos gestor;
 	private ReservaTableModel modelo;
 	private JTable tabla;
+	private JLabel lblContador = new JLabel();
 
 	public VentanaAdmin(GestorDatos gestor) {
 		this.gestor = gestor;
@@ -35,10 +39,19 @@ public class VentanaAdmin extends JFrame {
 		btnAprobar.addActionListener(e -> cambiarEstado(EstadoReserva.CONFIRMADA));
 		JButton btnRechazar = new JButton("Rechazar");
 		btnRechazar.addActionListener(e -> cambiarEstado(EstadoReserva.RECHAZADA));
+		// los botones solo se pueden pulsar si hay una solicitud seleccionada
+		btnAprobar.setEnabled(false);
+		btnRechazar.setEnabled(false);
+		tabla.getSelectionModel().addListSelectionListener(e -> {
+			btnAprobar.setEnabled(tabla.getSelectedRow() != -1);
+			btnRechazar.setEnabled(tabla.getSelectedRow() != -1);
+		});
 		JPanel panelBotones = new JPanel();
 		panelBotones.add(btnAprobar);
 		panelBotones.add(btnRechazar);
 
+		lblContador.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+		add(lblContador, BorderLayout.NORTH);
 		add(new JScrollPane(tabla), BorderLayout.CENTER);
 		add(panelBotones, BorderLayout.SOUTH);
 		setTitle("Administración - Solicitudes de reserva pendientes");
@@ -55,6 +68,14 @@ public class VentanaAdmin extends JFrame {
 			return;
 		}
 		Reserva reserva = modelo.getReserva(fila);
+		if (nuevoEstado == EstadoReserva.RECHAZADA) {
+			int respuesta = JOptionPane.showConfirmDialog(this, "¿Rechazar la solicitud de "
+					+ reserva.getUsuario().getNombre() + " para " + reserva.getEspacio() + "?", "Rechazar solicitud",
+					JOptionPane.YES_NO_OPTION);
+			if (respuesta != JOptionPane.YES_OPTION) {
+				return;
+			}
+		}
 		try {
 			gestor.cambiarEstado(reserva, nuevoEstado);
 		} catch (ReservaException ex) {
@@ -68,9 +89,15 @@ public class VentanaAdmin extends JFrame {
 	// recarga la tabla con las solicitudes pendientes que hay en la base de datos
 	private void cargarPendientes() {
 		try {
-			modelo.setReservas(gestor.getReservasPendientes());
+			mostrarPendientes(gestor.getReservasPendientes());
 		} catch (BDException ex) {
 			JOptionPane.showMessageDialog(this, ex.getMessage(), "Base de datos", JOptionPane.ERROR_MESSAGE);
 		}
+	}
+
+	// pone las solicitudes en la tabla y actualiza el contador de arriba
+	private void mostrarPendientes(List<Reserva> pendientes) {
+		modelo.setReservas(pendientes);
+		lblContador.setText("Solicitudes pendientes: " + pendientes.size());
 	}
 }
