@@ -33,9 +33,9 @@ public class GestorBD implements GestorDatos {
 
 	private final String PROPERTIES_FILE = "conf/app.properties";
 	private final String EMAIL_ADMIN = "admin@deusto.es";
-	private final String CSV_ESPACIOS = "resources/db/espacios.csv";
-	private final String CSV_USUARIOS = "resources/db/usuarios.csv";
-	private final String CSV_RESERVAS = "resources/db/reservas.csv";
+	private final String CSV_ESPACIOS = "resources/data/espacios.csv";
+	private final String CSV_USUARIOS = "resources/data/usuarios.csv";
+	private final String CSV_RESERVAS = "resources/data/reservas.csv";
 
 	private Properties properties;
 	private String connectionString;
@@ -118,16 +118,16 @@ public class GestorBD implements GestorDatos {
 		}
 		//Cada línea se separa por ; y cada trozo es una columna
 		for (String linea : leerCSV(CSV_ESPACIOS)) {
-			String[] campos = linea.split(";");
+			String[] campos = linea.trim().split("\\s*;\\s*");
 			crearEspacio(Espacio.crear(campos[0], campos[1], campos[2], Integer.parseInt(campos[3])));
 		}
 		for (String linea : leerCSV(CSV_USUARIOS)) {
-			String[] campos = linea.split(";");
+			String[] campos = linea.trim().split("\\s*;\\s*");
 			insertarUsuario(campos[0], campos[1], campos[2], Rol.USUARIO);
 		}
 		//La fecha de las reservas está en días desde hoy, así siempre hay reservas pasadas y futuras
 		for (String linea : leerCSV(CSV_RESERVAS)) {
-			String[] campos = linea.split(";");
+			String[] campos = linea.trim().split("\\s*;\\s*");
 			LocalDate fecha = LocalDate.now().plusDays(Integer.parseInt(campos[2]));
 			insertarReserva(new Reserva(getUsuario(campos[0]), getEspacio(campos[1]), fecha, campos[3],
 					EstadoReserva.valueOf(campos[4])));
