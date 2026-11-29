@@ -1,0 +1,14 @@
+EMAIL;ESPACIO;DIAS_DESDE_HOY;HORA;ESTADO 
+ane@opendeusto.es;A-101;1;10:00;CONFIRMADA
+ane@opendeusto.es;A-101;2;10:00;CONFIRMADA 
+ane@opendeusto.es;A-101;3;10:00;CONFIRMADA 
+ane@opendeusto.es;L-302;2;12:00;PENDIENTE 
+ane@opendeusto.es;A-102;-2;08:00;CONFIRMADA 
+ane@opendeusto.es;A-201;3;15:00;CANCELADA 
+jon@opendeusto.es;L-301;1;10:00;PENDIENTE 
+jon@opendeusto.es;A-001;1;12:00;CONFIRMADA 
+jon@opendeusto.es;L-303;4;17:00;RECHAZADA 
+jon@opendeusto.es;L-302;3;08:00;PENDIENTE 
+miren@opendeusto.es;A-203;2;10:00;CONFIRMADA 
+miren@opendeusto.es;L-304;5;15:00;PENDIENTE 
+miren@opendeusto.es;A-301;-1;17:00;CONFIRMADA

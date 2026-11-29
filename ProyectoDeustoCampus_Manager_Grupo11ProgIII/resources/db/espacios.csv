@@ -1,0 +1,15 @@
+TIPO;CODIGO;NOMBRE;AFORO 
+Aula;A-001;Aula magna;150 
+Aula;A-101;Aula 101;40 
+Aula;A-102;Aula 102;30 
+Aula;A-103;Aula 103;30 
+Aula;A-201;Aula 201;60 
+Aula;A-202;Aula 202;45 
+Aula;A-203;Aula de informática 203;25 
+Aula;A-301;Sala de estudio 301;12 
+Aula;A-302;Sala de reuniones 302;8 
+Laboratorio;L-301;Laboratorio de redes;20 
+Laboratorio;L-302;Laboratorio de GPU;16 
+Laboratorio;L-303;Laboratorio de electrónica;24 
+Laboratorio;L-304;Laboratorio de robótica;18 
+Laboratorio;L-305;Laboratorio de física;22

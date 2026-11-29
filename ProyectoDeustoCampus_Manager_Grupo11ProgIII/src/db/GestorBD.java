@@ -30,8 +30,8 @@ public class GestorBD implements GestorDatos {
 
 	private final String PROPERTIES_FILE = "conf/app.properties";
 	private final String EMAIL_ADMIN = "admin@deusto.es";
-	private final String CSV_ESPACIOS = "resources/data/espacios.csv";
-	private final String CSV_USUARIOS = "resources/data/usuarios.csv";
+	private final String CSV_ESPACIOS = "resources/data/espacios.csv";    
+	private final String CSV_USUARIOS = "resources/data/usuarios.csv";    
 	private final String CSV_RESERVAS = "resources/data/reservas.csv";
 
 	private Properties properties;
