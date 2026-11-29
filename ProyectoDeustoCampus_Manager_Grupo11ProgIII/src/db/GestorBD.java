@@ -1,6 +1,8 @@
 package db;
 
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -13,6 +15,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
+import java.util.logging.LogManager;
 import java.util.logging.Logger;
 
 import domain.Espacio;
@@ -40,7 +43,12 @@ public class GestorBD implements GestorDatos {
 	private static Logger logger = Logger.getLogger(GestorBD.class.getName());
 
 	public GestorBD() throws BDException {
-		try (FileReader fr = new FileReader(PROPERTIES_FILE)) {
+		//El FileHandler del logger no crea la carpeta log, así que se crea aquí si no existe        
+		new File("log").mkdirs();        
+		try (FileInputStream fis = new FileInputStream("conf/logger.properties");                
+				FileReader fr = new FileReader(PROPERTIES_FILE)) {            
+			//Inicialización del Logger            
+			LogManager.getLogManager().readConfiguration(fis);
 			//Lectura del fichero properties
 			properties = new Properties();
 			properties.load(fr);
