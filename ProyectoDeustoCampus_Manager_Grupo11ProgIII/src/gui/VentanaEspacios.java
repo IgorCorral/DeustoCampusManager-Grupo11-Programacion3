@@ -5,12 +5,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.DefaultCellEditor;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSpinner;
 import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
 import javax.swing.event.TableModelEvent;
 import javax.swing.table.DefaultTableModel;
@@ -58,7 +65,18 @@ public class VentanaEspacios extends JDialog {
 			}
 		});
 
+		JButton btnAnadir = new JButton("Añadir espacio");
+		btnAnadir.addActionListener(e -> anadir());
+		JButton btnEliminar = new JButton("Eliminar");
+		btnEliminar.setEnabled(false); // solo se puede pulsar si hay un espacio seleccionado
+		btnEliminar.addActionListener(e -> eliminar());
+		tabla.getSelectionModel().addListSelectionListener(e -> btnEliminar.setEnabled(tabla.getSelectedRow() != -1));
+		JPanel panelBotones = new JPanel();
+		panelBotones.add(btnAnadir);
+		panelBotones.add(btnEliminar);
+
 		add(new JScrollPane(tabla), BorderLayout.CENTER);
+		add(panelBotones, BorderLayout.SOUTH);
 		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 		setSize(600, 400);
 		setLocationRelativeTo(padre);
@@ -95,5 +113,55 @@ public class VentanaEspacios extends JDialog {
 		}
 		// se vuelve a cargar la tabla con lo que hay en la base de datos cuando termine este evento
 		SwingUtilities.invokeLater(() -> cargarEspacios());
+	}
+
+	// pide los datos del espacio nuevo con un JOptionPane que tiene varios campos (como en las prácticas)
+	private void anadir() {
+		JComboBox<String> comboTipo = new JComboBox<>(TIPOS);
+		JTextField txtCodigo = new JTextField();
+		JTextField txtNombre = new JTextField();
+		JSpinner spinAforo = new JSpinner(new SpinnerNumberModel(30, 1, 500, 1)); // valor, mínimo, máximo, salto
+		JComponent[] inputs = new JComponent[] { new JLabel("Tipo:"), comboTipo, new JLabel("Código:"), txtCodigo,
+				new JLabel("Nombre:"), txtNombre, new JLabel("Aforo:"), spinAforo };
+		int respuesta = JOptionPane.showConfirmDialog(this, inputs, "Nuevo espacio", JOptionPane.OK_CANCEL_OPTION,
+				JOptionPane.PLAIN_MESSAGE);
+		if (respuesta != JOptionPane.OK_OPTION) {
+			return;
+		}
+		String codigo = txtCodigo.getText().trim().toUpperCase();
+		String nombre = txtNombre.getText().trim();
+		if (codigo.isEmpty() || nombre.isEmpty()) {
+			JOptionPane.showMessageDialog(this, "El código y el nombre no pueden estar vacíos.");
+			return;
+		}
+		Espacio espacio = Espacio.crear((String) comboTipo.getSelectedItem(), codigo, nombre,
+				(Integer) spinAforo.getValue());
+		try {
+			if (gestor.crearEspacio(espacio)) {
+				cargarEspacios();
+			} else {
+				JOptionPane.showMessageDialog(this, "Ya hay un espacio con el código " + codigo + ".");
+			}
+		} catch (BDException ex) {
+			JOptionPane.showMessageDialog(this, ex.getMessage(), "Base de datos", JOptionPane.ERROR_MESSAGE);
+		}
+	}
+
+	// pide confirmación y borra el espacio seleccionado (si no tiene reservas)
+	private void eliminar() {
+		Espacio espacio = espacios.get(tabla.getSelectedRow());
+		int respuesta = JOptionPane.showConfirmDialog(this, "¿Eliminar " + espacio + "?", "Eliminar espacio",
+				JOptionPane.YES_NO_OPTION);
+		if (respuesta == JOptionPane.YES_OPTION) {
+			try {
+				if (gestor.borrarEspacio(espacio)) {
+					cargarEspacios();
+				} else {
+					JOptionPane.showMessageDialog(this, "No se puede eliminar un espacio que tiene reservas.");
+				}
+			} catch (BDException ex) {
+				JOptionPane.showMessageDialog(this, ex.getMessage(), "Base de datos", JOptionPane.ERROR_MESSAGE);
+			}
+		}
 	}
 }

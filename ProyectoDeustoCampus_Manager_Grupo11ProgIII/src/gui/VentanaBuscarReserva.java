@@ -74,6 +74,13 @@ public class VentanaBuscarReserva extends JFrame {
 		tabla.getSelectionModel().addListSelectionListener(e -> btnReservar.setEnabled(tabla.getSelectedRow() != -1));
 		JButton btnPrimerDia = new JButton("Primer día libre");
 		btnPrimerDia.addActionListener(e -> buscarPrimerDiaLibre());
+		JButton btnGrupo = new JButton("Reservar para un grupo");
+		btnGrupo.addActionListener(e -> reservarGrupo());
+		JButton btnCerrarSesion = new JButton("Cerrar sesión");
+		btnCerrarSesion.addActionListener(e -> {
+			dispose();
+			new VentanaLogin(gestor).setVisible(true);
+		});
 		
 		JButton btnMisReservas = new JButton("Mis reservas");
 		btnMisReservas.addActionListener(e -> { // lambda de varias líneas: va entre llaves
@@ -84,6 +91,8 @@ public class VentanaBuscarReserva extends JFrame {
 		panelBotones.add(btnReservar);
 		panelBotones.add(btnMisReservas);
 		panelBotones.add(btnPrimerDia);
+		panelBotones.add(btnGrupo);
+		panelBotones.add(btnCerrarSesion);
 		
 		add(panelFiltros, BorderLayout.NORTH);
 		add(new JScrollPane(tabla), BorderLayout.CENTER);
@@ -156,6 +165,51 @@ public class VentanaBuscarReserva extends JFrame {
 			}
 		} catch (BDException ex) {
 			JOptionPane.showMessageDialog(this, ex.getMessage(), "Base de datos", JOptionPane.ERROR_MESSAGE);
+		}
+	}
+
+	// RECURSIVIDAD 2: con los espacios libres de la tabla, BuscadorEspacios busca la combinación
+	// con menos espacios en la que caben todas las personas del grupo, y si se acepta se reservan todos
+	private void reservarGrupo() {
+		String texto = JOptionPane.showInputDialog(this, "¿Cuántas personas sois?");
+		if (texto == null) {
+			return; // se ha pulsado cancelar
+		}
+		int personas = 0;
+		try {
+			personas = Integer.parseInt(texto.trim());
+		} catch (NumberFormatException ex) {
+			// se queda en 0 y se avisa abajo
+		}
+		if (personas <= 0) {
+			JOptionPane.showMessageDialog(this, "Escribe un número de personas mayor que 0.");
+			return;
+		}
+		List<Espacio> combinacion = BuscadorEspacios.buscarCombinacion(espacios, personas);
+		if (combinacion.isEmpty()) {
+			JOptionPane.showMessageDialog(this, "No hay espacios libres para " + personas + " personas a esa hora.");
+			return;
+		}
+		String mensaje = "Para " + personas + " personas os hacen falta:\n";
+		for (Espacio e : combinacion) {
+			mensaje += "   " + e + " (" + e.getAforo() + " plazas)\n";
+		}
+		mensaje += "¿Reservar estos espacios?";
+		int respuesta = JOptionPane.showConfirmDialog(this, mensaje, "Reservar para un grupo",
+				JOptionPane.YES_NO_OPTION);
+		if (respuesta == JOptionPane.YES_OPTION) {
+			LocalDate fecha = fechas.get(comboFecha.getSelectedIndex());
+			try {
+				for (Espacio e : combinacion) {
+					gestor.crearReserva(usuario, e, fecha, (String) comboHora.getSelectedItem());
+				}
+				JOptionPane.showMessageDialog(this, "Reservas hechas. Las de laboratorio quedan pendientes.");
+			} catch (ReservaException ex) {
+				JOptionPane.showMessageDialog(this, ex.getMessage(), "No se puede reservar", JOptionPane.ERROR_MESSAGE);
+			} catch (BDException ex) {
+				JOptionPane.showMessageDialog(this, ex.getMessage(), "Base de datos", JOptionPane.ERROR_MESSAGE);
+			}
+			buscar();
 		}
 	}
 

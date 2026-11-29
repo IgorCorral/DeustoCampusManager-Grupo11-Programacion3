@@ -51,10 +51,17 @@ public class VentanaAdmin extends JFrame {
 		});
 		JButton btnEspacios = new JButton("Gestionar espacios");
 		btnEspacios.addActionListener(e -> new VentanaEspacios(this, gestor).setVisible(true));
+		// al hacer dispose se cierra la ventana y se llama a windowClosed, que para el hilo
+		JButton btnCerrarSesion = new JButton("Cerrar sesión");
+		btnCerrarSesion.addActionListener(e -> {
+			dispose();
+			new VentanaLogin(gestor).setVisible(true);
+		});
 		JPanel panelBotones = new JPanel();
 		panelBotones.add(btnAprobar);
 		panelBotones.add(btnRechazar);
 		panelBotones.add(btnEspacios);
+		panelBotones.add(btnCerrarSesion);
 
 		lblContador.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
 		add(lblContador, BorderLayout.NORTH);
