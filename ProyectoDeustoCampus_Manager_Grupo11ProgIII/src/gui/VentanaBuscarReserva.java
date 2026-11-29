@@ -17,6 +17,7 @@ import javax.swing.table.DefaultTableModel;
 
 import db.BDException;
 import db.GestorDatos;
+import domain.BuscadorEspacios;
 import domain.Espacio;
 import domain.EstadoReserva;
 import domain.Reserva;
@@ -71,6 +72,8 @@ public class VentanaBuscarReserva extends JFrame {
 		btnReservar.addActionListener(e -> reservar());
 		// EVENTO DE LA TABLA: cada vez que cambia la selección, el botón se activa si hay una fila
 		tabla.getSelectionModel().addListSelectionListener(e -> btnReservar.setEnabled(tabla.getSelectedRow() != -1));
+		JButton btnPrimerDia = new JButton("Primer día libre");
+		btnPrimerDia.addActionListener(e -> buscarPrimerDiaLibre());
 		
 		JButton btnMisReservas = new JButton("Mis reservas");
 		btnMisReservas.addActionListener(e -> { // lambda de varias líneas: va entre llaves
@@ -80,13 +83,14 @@ public class VentanaBuscarReserva extends JFrame {
 	    JPanel panelBotones = new JPanel();
 		panelBotones.add(btnReservar);
 		panelBotones.add(btnMisReservas);
+		panelBotones.add(btnPrimerDia);
 		
 		add(panelFiltros, BorderLayout.NORTH);
 		add(new JScrollPane(tabla), BorderLayout.CENTER);
 		add(panelBotones, BorderLayout.SOUTH);
 		setTitle("Buscar y reservar - " + usuario.getNombre());
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		setSize(650, 350);
+		setSize(750, 380);
 		setLocationRelativeTo(null);
 		buscar();
 	}
@@ -120,6 +124,36 @@ public class VentanaBuscarReserva extends JFrame {
 			buscar();
 		}catch (ReservaException ex) {
 			JOptionPane.showMessageDialog(this, ex.getMessage(), "No se puede reservar", JOptionPane.ERROR_MESSAGE);
+		} catch (BDException ex) {
+			JOptionPane.showMessageDialog(this, ex.getMessage(), "Base de datos", JOptionPane.ERROR_MESSAGE);
+		}
+	}
+
+	// RECURSIVIDAD 1: se elige un espacio y BuscadorEspacios busca el primer día de la próxima semana
+	// en el que está libre a la hora elegida arriba. Después se deja seleccionado en la tabla para reservarlo
+	private void buscarPrimerDiaLibre() {
+		String hora = (String) comboHora.getSelectedItem();
+		try {
+			// showInputDialog con un array enseña un desplegable con los espacios
+			Object[] todos = gestor.getEspacios().toArray();
+			Espacio espacio = (Espacio) JOptionPane.showInputDialog(this, "Espacio:", "Primer día libre a las " + hora,
+					JOptionPane.QUESTION_MESSAGE, null, todos, null);
+			if (espacio == null) {
+				return; // se ha pulsado cancelar
+			}
+			List<LocalDate> ocupados = gestor.getDiasOcupados(espacio, hora);
+			LocalDate dia = BuscadorEspacios.buscarPrimerDiaLibre(ocupados, fechas.get(0), fechas.size());
+			if (dia == null) {
+				JOptionPane.showMessageDialog(this, espacio + " está ocupado a las " + hora + " toda la semana.");
+			} else {
+				comboFecha.setSelectedIndex(fechas.indexOf(dia)); // la tabla se carga con los libres de ese día
+				int fila = espacios.indexOf(espacio);
+				if (fila != -1) {
+					tabla.setRowSelectionInterval(fila, fila);
+				}
+				JOptionPane.showMessageDialog(this, "El primer día libre de " + espacio + " a las " + hora + " es el "
+						+ dia.format(ReservaTableModel.FORMATO_FECHA) + ". Ya está seleccionado en la tabla.");
+			}
 		} catch (BDException ex) {
 			JOptionPane.showMessageDialog(this, ex.getMessage(), "Base de datos", JOptionPane.ERROR_MESSAGE);
 		}

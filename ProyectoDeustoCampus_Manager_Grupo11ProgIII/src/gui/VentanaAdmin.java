@@ -49,9 +49,12 @@ public class VentanaAdmin extends JFrame {
 			btnAprobar.setEnabled(tabla.getSelectedRow() != -1);
 			btnRechazar.setEnabled(tabla.getSelectedRow() != -1);
 		});
+		JButton btnEspacios = new JButton("Gestionar espacios");
+		btnEspacios.addActionListener(e -> new VentanaEspacios(this, gestor).setVisible(true));
 		JPanel panelBotones = new JPanel();
 		panelBotones.add(btnAprobar);
 		panelBotones.add(btnRechazar);
+		panelBotones.add(btnEspacios);
 
 		lblContador.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
 		add(lblContador, BorderLayout.NORTH);
@@ -61,35 +64,34 @@ public class VentanaAdmin extends JFrame {
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setSize(650, 300);
 		setLocationRelativeTo(null);
-	
-	
-	//HILO: cada pocos segundos se vuelven a leer las solicitudes pendientes, así el administrador
-	//ve las nuevas sin hacer nada. La consulta se hace en este hilo y no en el de Swing,
-	//por eso la ventana no se queda congelada mientras se lee la base de datos
-	HiloRefresco hilo = new HiloRefresco(() -> {
-		try {
-			List<Reserva> pendientes = gestor.getReservasPendientes();
-			//Los componentes de Swing solo se pueden cambiar desde el hilo de Swing: invokeLater
-			SwingUtilities.invokeLater(() -> {
-				//Si hay una fila seleccionada no se recarga, para no quitarle la seleccion
-				if(tabla.getSelectedRow() == -1) {
-					mostrarPendientes(pendientes);
-				}
-			});
-		} catch (BDException ex) {
-			System.err.println("No se han podido actualizar las solicitudes: " + ex.getMessage());
-		}
-	});
-	hilo.start();
-	//Al cerra la ventana se para el hilo
-	addWindowListener(new WindowAdapter() {
-		@Override
-		public void windowClosed(WindowEvent e) {
-			hilo.interrupt();
-		}
-	});
-}
-	
+
+		//HILO: cada pocos segundos se vuelven a leer las solicitudes pendientes, así el administrador
+		//ve las nuevas sin hacer nada. La consulta se hace en este hilo y no en el de Swing,
+		//por eso la ventana no se queda congelada mientras se lee la base de datos
+		HiloRefresco hilo = new HiloRefresco(() -> {
+			try {
+				List<Reserva> pendientes = gestor.getReservasPendientes();
+				//Los componentes de Swing solo se pueden cambiar desde el hilo de Swing: invokeLater
+				SwingUtilities.invokeLater(() -> {
+					//Si hay una fila seleccionada no se recarga, para no quitarle la selección
+					if (tabla.getSelectedRow() == -1) {
+						mostrarPendientes(pendientes);
+					}
+				});
+			} catch (BDException ex) {
+				System.err.println("No se han podido actualizar las solicitudes: " + ex.getMessage());
+			}
+		});
+		hilo.start();
+		//Al cerrar la ventana se para el hilo
+		addWindowListener(new WindowAdapter() {
+			@Override
+			public void windowClosed(WindowEvent e) {
+				hilo.interrupt();
+			}
+		});
+	}
+
 	// aprueba o rechaza la solicitud seleccionada y recarga la lista de pendientes
 	private void cambiarEstado(EstadoReserva nuevoEstado) {
 		int fila = tabla.getSelectedRow();

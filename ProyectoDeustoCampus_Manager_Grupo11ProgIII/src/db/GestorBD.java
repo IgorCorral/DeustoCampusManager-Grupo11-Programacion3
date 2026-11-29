@@ -33,8 +33,8 @@ public class GestorBD implements GestorDatos {
 
 	private final String PROPERTIES_FILE = "conf/app.properties";
 	private final String EMAIL_ADMIN = "admin@deusto.es";
-	private final String CSV_ESPACIOS = "resources/data/espacios.csv";    
-	private final String CSV_USUARIOS = "resources/data/usuarios.csv";    
+	private final String CSV_ESPACIOS = "resources/data/espacios.csv";
+	private final String CSV_USUARIOS = "resources/data/usuarios.csv";
 	private final String CSV_RESERVAS = "resources/data/reservas.csv";
 
 	private Properties properties;
@@ -43,12 +43,13 @@ public class GestorBD implements GestorDatos {
 	private static Logger logger = Logger.getLogger(GestorBD.class.getName());
 
 	public GestorBD() throws BDException {
-		//El FileHandler del logger no crea la carpeta log, así que se crea aquí si no existe        
-		new File("log").mkdirs();        
-		try (FileInputStream fis = new FileInputStream("conf/logger.properties");                
-				FileReader fr = new FileReader(PROPERTIES_FILE)) {            
-			//Inicialización del Logger            
+		//El FileHandler del logger no crea la carpeta log, así que se crea aquí si no existe
+		new File("log").mkdirs();
+		try (FileInputStream fis = new FileInputStream("conf/logger.properties");
+				FileReader fr = new FileReader(PROPERTIES_FILE)) {
+			//Inicialización del Logger
 			LogManager.getLogManager().readConfiguration(fis);
+
 			//Lectura del fichero properties
 			properties = new Properties();
 			properties.load(fr);
@@ -403,6 +404,18 @@ public class GestorBD implements GestorDatos {
 	public List<Reserva> getReservasPendientes() throws BDException {
 		return leerReservas("SELECT * FROM Reserva WHERE estado = ? ORDER BY fecha, hora",
 				EstadoReserva.PENDIENTE.toString());
+	}
+
+	// Días en los que un espacio tiene una reserva activa (pendiente o confirmada) a una hora
+	@Override
+	public List<LocalDate> getDiasOcupados(Espacio espacio, String hora) throws BDException {
+		List<LocalDate> dias = new ArrayList<>();
+		for (Reserva r : leerReservas("SELECT * FROM Reserva WHERE codigo_espacio = ?", espacio.getCodigo())) {
+			if (r.estaActiva() && r.getHora().equals(hora)) {
+				dias.add(r.getFecha());
+			}
+		}
+		return dias;
 	}
 
 	// Ejecuta una consulta de reservas que tiene un solo parámetro y crea un objeto Reserva por fila.

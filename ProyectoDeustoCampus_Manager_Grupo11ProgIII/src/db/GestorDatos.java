@@ -39,6 +39,9 @@ public interface GestorDatos {
 
 	List<Reserva> getReservasPendientes() throws BDException;
 
+	// días en los que el espacio tiene una reserva activa a esa hora
+	List<LocalDate> getDiasOcupados(Espacio espacio, String hora) throws BDException;
+
 	// sirve para cancelar, aprobar o rechazar una reserva que sigue activa
 	void cambiarEstado(Reserva reserva, EstadoReserva nuevoEstado) throws ReservaException, BDException;
 }
